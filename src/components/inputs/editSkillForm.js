@@ -1,5 +1,4 @@
 import { useState } from "react";
-import inputWidth from "../utils/functions";
 
 export default function EditSkillForm({
   skill,
@@ -17,7 +16,7 @@ export default function EditSkillForm({
   }
   return (
     <form onSubmit={onSubmit} className="informationFormContainer">
-      <label htmlFor="skill" className="formRow">
+      <label className="formRow">
         <div className="labelForm">Title</div>
         <input
           name="skill"
@@ -27,18 +26,19 @@ export default function EditSkillForm({
           onChange={(e) => setNewSkill(e.target.value)}
         />
       </label>
-      <label htmlFor="skillText" className="formRow">
+      <label className="formRow">
         <div className="labelForm">Skills</div>
         <input
           name="skillText"
           type="text"
           className="inputForm"
-          style={{ width: inputWidth(newSkillText) }}
           value={newSkillText}
           onChange={(e) => setNewSkillText(e.target.value)}
         />
       </label>
-      <button type="submit">change</button>
+      <button type="submit" className="formButton">
+        Change
+      </button>
     </form>
   );
 }

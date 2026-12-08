@@ -16,7 +16,7 @@ export default function AddForm({ addNewInformation }) {
   }
   return (
     <form onSubmit={onSubmit} className="informationFormContainer">
-      <label htmlFor="name" className="formRow">
+      <label className="formRow">
         <div className="labelForm">Name</div>
         <input
           name="name"
@@ -27,7 +27,7 @@ export default function AddForm({ addNewInformation }) {
           onChange={(e) => setName(e.target.value)}
         />
       </label>
-      <label htmlFor="date" className="formRow">
+      <label className="formRow">
         <div className="labelForm">Date</div>
         <input
           name="date"
@@ -38,7 +38,7 @@ export default function AddForm({ addNewInformation }) {
           onChange={(e) => setDate(e.target.value)}
         />
       </label>
-      <label htmlFor="information" className="formRow">
+      <label className="formRow">
         <div className="labelForm">Information</div>
         <input
           name="information"
@@ -49,7 +49,7 @@ export default function AddForm({ addNewInformation }) {
           onChange={(e) => setInformation(e.target.value)}
         />
       </label>
-      <label htmlFor="place" className="formRow">
+      <label className="formRow">
         <div className="labelForm">Place</div>
         <input
           name="place"
@@ -64,8 +64,8 @@ export default function AddForm({ addNewInformation }) {
         bulletPoints={bulletPoints}
         onChangeBulletPoints={(e) => setBulletPoints(e)}
       />
-      <button type="submit" className="printVisibility">
-        add
+      <button type="submit" className="formButton">
+        Add
       </button>
     </form>
   );

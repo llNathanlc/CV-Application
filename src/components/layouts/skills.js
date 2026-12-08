@@ -1,39 +1,19 @@
-import { useState } from "react";
 import BackdropLayout from "./backdropLayout";
 import AddSkill from "../display/addSkill";
+import AutoSizeInput from "../display/autoSizeInput";
 import Card from "../display/card";
 import AddSkillForm from "../inputs/addSkillForm";
 import { Droppable, Draggable } from "@hello-pangea/dnd";
 import { v4 as uuidv4 } from "uuid";
 import { useSection } from "../state/stateManager";
 import { useDragEnd, reorder } from "../utils/dragDrop";
-import inputWidth from "../utils/functions";
 
 export default function Skills({ sectionId, provided, children }) {
   const { title, items, setTitle, setItems, addItem, deleteItem, changeItem } =
     useSection(sectionId);
 
-  const [visibilityAddButton, setVisibilityAddButton] = useState("hidden");
-
-  const [hoveredElement, setHoveredElement] = useState(null);
-
   function addNewSkill(skill, skillText) {
     addItem({ id: uuidv4(), skill: skill, skillText: skillText });
-  }
-
-  function onMouseEnterSkills() {
-    setVisibilityAddButton("visible");
-  }
-
-  function onMouseLeaveSkills() {
-    setVisibilityAddButton("hidden");
-  }
-
-  function onMouseEnterSection(id) {
-    setHoveredElement(id);
-  }
-  function onMouseLeaveSection() {
-    setHoveredElement(null);
   }
 
   const droppableId = `list-${sectionId}`;
@@ -42,8 +22,7 @@ export default function Skills({ sectionId, provided, children }) {
   return (
     <div
       id="skills"
-      onMouseEnter={onMouseEnterSkills}
-      onMouseLeave={onMouseLeaveSkills}
+      className="cvSection"
       ref={provided.innerRef}
       {...provided.draggableProps}
     >
@@ -52,16 +31,17 @@ export default function Skills({ sectionId, provided, children }) {
           <div
             className="grabber printVisibility"
             {...provided.dragHandleProps}
+            aria-label={`Move the section ${title}`}
+            title="Drag to move the section"
           >
             ::
           </div>
-          <input
-            type="text"
-            value={title}
-            style={{ width: inputWidth(title) }}
-            onChange={(e) => setTitle(e.target.value)}
+          <AutoSizeInput
             className="titleInput"
-          ></input>
+            label="Section title"
+            value={title}
+            onChange={setTitle}
+          />
           {children}
         </div>
         <div className="borderBottomBlack"></div>
@@ -78,20 +58,15 @@ export default function Skills({ sectionId, provided, children }) {
                     <div
                       ref={provided.innerRef}
                       {...provided.draggableProps}
-                      {...provided.dragHandleProps}
                       id={id}
-                      className="section"
-                      onMouseEnter={() => onMouseEnterSection(id)}
-                      onMouseLeave={onMouseLeaveSection}
+                      className="section entryHost"
                     >
                       <button
                         type="button"
-                        style={{
-                          visibility:
-                            hoveredElement === id ? "visible" : "hidden",
-                        }}
                         onClick={() => deleteItem(id)}
-                        className="printVisibility deleteInformationButton"
+                        className="printVisibility entryControl deleteInformationButton"
+                        aria-label={`Delete ${skill || "this line"}`}
+                        title="Delete this line"
                       >
                         -
                       </button>
@@ -99,10 +74,15 @@ export default function Skills({ sectionId, provided, children }) {
                         skill={skill}
                         skillText={skillText}
                         onChange={(changes) => changeItem(id, changes)}
-                        editButtonVisibility={
-                          hoveredElement === id ? "visible" : "hidden"
-                        }
                       ></AddSkill>
+                      <div
+                        className="entryGrabber printVisibility"
+                        {...provided.dragHandleProps}
+                        aria-label={`Move ${skill || "this line"}`}
+                        title="Drag to reorder"
+                      >
+                        ::
+                      </div>
                     </div>
                   )}
                 </Draggable>
@@ -112,7 +92,11 @@ export default function Skills({ sectionId, provided, children }) {
           )}
         </Droppable>
       </div>
-      <BackdropLayout type="add" buttonVisibility={visibilityAddButton}>
+      <BackdropLayout
+        type="add"
+        title={`Add a line to ${title || "this section"}`}
+        buttonClassName="sectionControl"
+      >
         <Card>
           <AddSkillForm
             addNewSkill={(skill, skillText) => addNewSkill(skill, skillText)}

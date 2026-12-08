@@ -1,12 +1,11 @@
-import { useState } from "react";
 import BackdropLayout from "./backdropLayout";
 import Card from "../display/card";
 import AddInformation from "../display/addInformation";
+import AutoSizeInput from "../display/autoSizeInput";
 import AddForm from "../inputs/addForm";
 import { Droppable, Draggable } from "@hello-pangea/dnd";
 import { useSection } from "../state/stateManager";
 import { useDragEnd, reorder } from "../utils/dragDrop";
-import inputWidth from "../utils/functions";
 
 // A section made of entries with name, date, information, place and bullet
 // points. Education, Experience, Projects and the sections added by the
@@ -16,29 +15,10 @@ export default function InformationSection({
   provided,
   children,
   htmlId,
-  className,
+  className = "",
 }) {
   const { title, items, setTitle, setItems, addItem, deleteItem, changeItem } =
     useSection(sectionId);
-
-  const [visibilityAddButton, setVisibilityAddButton] = useState("hidden");
-
-  const [hoveredElement, setHoveredElement] = useState(null);
-
-  function onMouseEnterList() {
-    setVisibilityAddButton("visible");
-  }
-
-  function onMouseLeaveList() {
-    setVisibilityAddButton("hidden");
-  }
-
-  function onMouseEnterSection(id) {
-    setHoveredElement(id);
-  }
-  function onMouseLeaveSection() {
-    setHoveredElement(null);
-  }
 
   const droppableId = `list-${sectionId}`;
   useDragEnd(droppableId, (result) => setItems(reorder(items, result)));
@@ -46,9 +26,7 @@ export default function InformationSection({
   return (
     <div
       id={htmlId}
-      className={className}
-      onMouseEnter={onMouseEnterList}
-      onMouseLeave={onMouseLeaveList}
+      className={`cvSection ${className}`.trim()}
       ref={provided.innerRef}
       {...provided.draggableProps}
     >
@@ -57,16 +35,17 @@ export default function InformationSection({
           <div
             className="grabber printVisibility"
             {...provided.dragHandleProps}
+            aria-label={`Move the section ${title}`}
+            title="Drag to move the section"
           >
             ::
           </div>
-          <input
-            type="text"
-            value={title}
-            style={{ width: inputWidth(title) }}
-            onChange={(e) => setTitle(e.target.value)}
+          <AutoSizeInput
             className="titleInput"
-          ></input>
+            label="Section title"
+            value={title}
+            onChange={setTitle}
+          />
           {children}
         </div>
         <div className="borderBottomBlack"></div>
@@ -88,18 +67,14 @@ export default function InformationSection({
                         ref={provided.innerRef}
                         {...provided.draggableProps}
                         id={id}
-                        className="section"
-                        onMouseEnter={() => onMouseEnterSection(id)}
-                        onMouseLeave={onMouseLeaveSection}
+                        className="section entryHost"
                       >
                         <button
                           type="button"
-                          style={{
-                            visibility:
-                              hoveredElement === id ? "visible" : "hidden",
-                          }}
                           onClick={() => deleteItem(id)}
-                          className="printVisibility deleteInformationButton"
+                          className="printVisibility entryControl deleteInformationButton"
+                          aria-label={`Delete ${name || "this entry"}`}
+                          title="Delete this entry"
                         >
                           -
                         </button>
@@ -112,11 +87,10 @@ export default function InformationSection({
                           onChange={(changes) => changeItem(id, changes)}
                         />
                         <div
-                          className="printVisibility"
-                          style={{
-                            cursor: "grab",
-                          }}
+                          className="entryGrabber printVisibility"
                           {...provided.dragHandleProps}
+                          aria-label={`Move ${name || "this entry"}`}
+                          title="Drag to reorder"
                         >
                           ::
                         </div>
@@ -130,7 +104,11 @@ export default function InformationSection({
           )}
         </Droppable>
       </div>
-      <BackdropLayout type="add" buttonVisibility={visibilityAddButton}>
+      <BackdropLayout
+        type="add"
+        title={`Add an entry to ${title || "this section"}`}
+        buttonClassName="sectionControl"
+      >
         <Card>
           <AddForm
             addNewInformation={(

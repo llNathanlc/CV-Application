@@ -1,0 +1,53 @@
+.autoSize {
+  display: inline-grid;
+  vertical-align: top;
+  max-width: 100%;
+  min-width: 0;
+}
+.autoSize::after,
+.autoSize > input,
+.autoSize > textarea {
+  grid-area: 1 / 1;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  text-align: inherit;
+}
+/* the invisible copy of the text that gives the field its size
+   (the extra space leaves room for the caret) */
+.autoSize::after {
+  content: attr(data-value) " ";
+  visibility: hidden;
+  white-space: pre;
+  overflow: hidden;
+}
+.autoSize > input {
+  width: 100%;
+}
+/* an empty field: the copy shows the placeholder */
+.autoSize.isEmpty::after {
+  visibility: visible;
+  color: rgb(170, 170, 170);
+  font-weight: normal;
+  pointer-events: none;
+}
+
+/* text that wraps: as wide as the space it is given, as tall as it needs */
+.autoSize-multiline {
+  display: grid;
+}
+.autoSize-multiline::after,
+.autoSize > textarea {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.autoSize > textarea {
+  width: 100%;
+  resize: none;
+  overflow: hidden;
+}

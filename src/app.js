@@ -36,7 +36,6 @@ function App() {
   const { cv, replaceCv, resetCv } = useCv();
   const { pages, setPages, addSection } = usePages();
 
-  const [hoveredElement, setHoveredElement] = useState(null);
   const [dragging, setDragging] = useState(false);
   const [message, setMessage] = useState("");
 
@@ -72,12 +71,6 @@ function App() {
       );
       return newPages;
     });
-  }
-  function onMouseEnterSection(id) {
-    setHoveredElement(id);
-  }
-  function onMouseLeaveSection() {
-    setHoveredElement(null);
   }
 
   // "Jake Ryan" -> "Jake-Ryan-CV.pdf"
@@ -193,63 +186,79 @@ function App() {
 
   return (
     <div>
-      <div>
-        <button
-          type="button"
-          className="printVisibility printButton"
-          onClick={printButton}
-        >
-          Print
-        </button>
-        <button
-          type="button"
-          className="printVisibility printButton"
-          onClick={generatePDF}
-        >
-          Download as PDF
-        </button>
-        <BackdropLayout
-          type="add"
-          addButtonClassName={"addSectionButton"}
-          buttonVisibility={"visible"}
-        >
-          <Card>
-            <AddSectionForm addNewSection={(e) => addNewSection(e)} />
-          </Card>
-        </BackdropLayout>
-        <button
-          type="button"
-          className="printVisibility printButton saveButton"
-          onClick={saveButton}
-        >
-          Save
-        </button>
-        <button
-          type="button"
-          className="printVisibility printButton"
-          onClick={loadButton}
-        >
-          Load
-        </button>
-        <input
-          ref={fileInput}
-          type="file"
-          accept=".json,application/json"
-          onChange={onFileChosen}
-          style={{ display: "none" }}
-        />
-        <BackdropLayout
-          type="text"
-          label="Reset"
-          addButtonClassName={"printButton resetButton"}
-          buttonVisibility={"visible"}
-        >
-          <Card>
-            <ResetForm resetCv={resetButton} />
-          </Card>
-        </BackdropLayout>
+      <div className="toolbar printVisibility" role="toolbar" aria-label="CV">
+        <div className="toolbarTitle">CV Application</div>
+        <div className="toolbarGroup">
+          <BackdropLayout
+            type="text"
+            label="+ Section"
+            title="Add a new section to the CV"
+            buttonClassName="toolbarButton addSectionButton"
+          >
+            <Card>
+              <AddSectionForm addNewSection={(e) => addNewSection(e)} />
+            </Card>
+          </BackdropLayout>
+        </div>
+        <div className="toolbarGroup">
+          <button
+            type="button"
+            className="toolbarButton saveButton"
+            title="Download the CV as a file you can load again later"
+            onClick={saveButton}
+          >
+            Save
+          </button>
+          <button
+            type="button"
+            className="toolbarButton"
+            title="Open a CV file saved with the Save button"
+            onClick={loadButton}
+          >
+            Load
+          </button>
+          <input
+            ref={fileInput}
+            type="file"
+            accept=".json,application/json"
+            onChange={onFileChosen}
+            style={{ display: "none" }}
+            tabIndex={-1}
+            aria-hidden="true"
+          />
+          <BackdropLayout
+            type="text"
+            label="Reset"
+            title="Reset the CV to the example"
+            buttonClassName="toolbarButton resetButton"
+          >
+            <Card>
+              <ResetForm resetCv={resetButton} />
+            </Card>
+          </BackdropLayout>
+        </div>
+        <div className="toolbarGroup">
+          <button
+            type="button"
+            className="toolbarButton printButton"
+            title="Print the CV"
+            onClick={printButton}
+          >
+            Print
+          </button>
+          <button
+            type="button"
+            className="toolbarButton printButton"
+            title="Download the CV as a PDF"
+            onClick={generatePDF}
+          >
+            Download PDF
+          </button>
+        </div>
         {message && (
-          <div className="printVisibility toolbarMessage">{message}</div>
+          <div className="toolbarMessage" role="alert">
+            {message}
+          </div>
         )}
       </div>
       <div className="pages" ref={pagesContainer}>
@@ -280,23 +289,16 @@ function App() {
                         index={index}
                       >
                         {(provided) => (
-                          <div
-                            onMouseEnter={() => onMouseEnterSection(id)}
-                            onMouseLeave={onMouseLeaveSection}
-                          >
+                          <div className="sectionHost">
                             {React.createElement(
                               COMPONENT_MAP[componentName],
                               { sectionId: id, provided },
                               <button
                                 type="button"
                                 onClick={() => handleDelete(id, pageIndex)}
-                                style={{
-                                  visibility:
-                                    hoveredElement === id
-                                      ? "visible"
-                                      : "hidden",
-                                }}
-                                className="printVisibility deleteSectionButton"
+                                className="printVisibility sectionControl deleteSectionButton"
+                                aria-label="Delete this section"
+                                title="Delete this section"
                               >
                                 -
                               </button>,

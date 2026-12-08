@@ -1,10 +1,32 @@
+.skillRow {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+}
+/* the title keeps its width, the list of skills wraps in what is left */
+.skillRow > .input-Black {
+  flex: none;
+  max-width: 45%;
+}
+.skillRow > .autoSize-multiline {
+  flex: 1;
+}
+/* over the end of the line, with a white edge so it reads as a button */
+.skillRow > .editButton {
+  position: absolute;
+  top: 0;
+  right: 0;
+  box-shadow: 0 0 0 4px white;
+}
 .input-Skill {
-  border: none;
   color: rgb(78, 78, 78);
   font-size: 14px;
 }
 .input-Black {
   font-size: 15px;
-  font-weight: bolder;
+  font-weight: bold;
   color: rgb(70, 70, 70);
 }

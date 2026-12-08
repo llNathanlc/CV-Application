@@ -37,7 +37,7 @@ export const exampleSections = {
     title: "EDUCATION",
     items: [
       entry(
-        "Southwester University",
+        "Southwestern University",
         "Aug. 2018 - May 2021",
         "Bachelor of Arts in Computer Science, Minor in Business",
         "Georgetown, TX",
@@ -59,9 +59,9 @@ export const exampleSections = {
         "Texas A&M University",
         "College Station, TX",
         [
-          "Developed a REST API using Fast API and PostgreSQL to store data from learning management systems",
-          "Developted a full-stack web application using Flask, React, PostgreSQL and Docker to analyze GitHub data",
-          "Explored ways to visualize Github collaboration in a classroom setting",
+          "Developed a REST API using FastAPI and PostgreSQL to store data from learning management systems",
+          "Developed a full-stack web application using Flask, React, PostgreSQL and Docker to analyze GitHub data",
+          "Explored ways to visualize GitHub collaboration in a classroom setting",
         ],
       ),
       entry(
@@ -71,7 +71,7 @@ export const exampleSections = {
         "Georgetown, TX",
         [
           "Communicate with managers to set up campus computers used on campus",
-          "Asses and troubleshoot computer problems brought by students, faculty and staff",
+          "Assess and troubleshoot computer problems brought by students, faculty and staff",
           "Maintain upkeep of computers, classroom equipment, and 200 printers across campus",
         ],
       ),
@@ -86,21 +86,21 @@ export const exampleSections = {
         "Python, Flask, React, PostgreSQL, Docker",
         "",
         [
-          "Developed a full-stack web application using Flasj serving a REST API with React as the frontend",
-          "Implemented GitHub OAuth to get data from user's repositores",
+          "Developed a full-stack web application using Flask serving a REST API with React as the frontend",
+          "Implemented GitHub OAuth to get data from user's repositories",
           "Visualized GitHub data to show collaboration",
-          "Used Celery and Redis for asynchonous tasks",
+          "Used Celery and Redis for asynchronous tasks",
         ],
       ),
       entry(
         "Simple Paintball",
         "May 2018 - May 2020",
-        "Spigot API, Java, Maven, TravicCI, Git",
+        "Spigot API, Java, Maven, TravisCI, Git",
         "",
         [
           "Developed a Minecraft server plugin to entertain kids during free time for a previous job",
           "Published plugin to websites gaining 2K+ downloads and an average 4.5/5-star review",
-          "Implemented continous delivery using TravisCI to build the plugin upon a new release",
+          "Implemented continuous delivery using TravisCI to build the plugin upon a new release",
           "Collaborated with Minecraft server administrators to suggest features and get feedback about the plugin",
         ],
       ),
@@ -111,17 +111,17 @@ export const exampleSections = {
     items: [
       skill(
         "Languages:",
-        "Java, Python, C/C++, SQL(Postgres), Javascript, HTML/CSS,R",
+        "Java, Python, C/C++, SQL(Postgres), JavaScript, HTML/CSS, R",
       ),
       skill(
         "Frameworks:",
-        "React, Node.js, Flask, JUnit, WorkdPress, Material-UI, FastAPI",
+        "React, Node.js, Flask, JUnit, WordPress, Material-UI, FastAPI",
       ),
       skill(
         "Developer Tools:",
         "Git, Docker, TravisCI, Google Cloud Platform, VS Code, Visual Studio, PyCharm, IntelliJ, Eclipse",
       ),
-      skill("Libraries", "pandas, NumPy, Matplotlib"),
+      skill("Libraries:", "pandas, NumPy, Matplotlib"),
     ],
   }),
   NewSection: (title = "TITLE") => ({

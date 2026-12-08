@@ -1,15 +1,10 @@
 import BackdropLayout from "../layouts/backdropLayout";
 import Card from "./card";
 import EditSkillForm from "../inputs/editSkillForm";
-import inputWidth from "../utils/functions";
+import AutoSizeInput from "./autoSizeInput";
 import "./addSkill.css";
 
-export default function AddSkill({
-  skill,
-  skillText,
-  onChange,
-  editButtonVisibility,
-}) {
+export default function AddSkill({ skill, skillText, onChange }) {
   function changeSkill(newSkillChange) {
     onChange({ skill: newSkillChange });
   }
@@ -18,32 +13,25 @@ export default function AddSkill({
   }
 
   return (
-    <div>
-      <label htmlFor="skill">
-        <input
-          className="input-Skill input-Black"
-          name="skill"
-          type="text"
-          style={{ width: inputWidth(skill) }}
-          value={skill}
-          onChange={(e) => {
-            changeSkill(e.target.value);
-          }}
-        />
-      </label>
-      <label htmlFor="skillText">
-        <input
-          className="input-Skill"
-          name="skillText"
-          type="text"
-          style={{ width: inputWidth(skillText) }}
-          value={skillText}
-          onChange={(e) => {
-            changeSkillText(e.target.value);
-          }}
-        />
-      </label>
-      <BackdropLayout type="edit" buttonVisibility={editButtonVisibility}>
+    <div className="skillRow">
+      <AutoSizeInput
+        className="input-Skill input-Black"
+        label="Title"
+        value={skill}
+        onChange={changeSkill}
+      />
+      <AutoSizeInput
+        multiline
+        className="input-Skill"
+        label="Skills"
+        value={skillText}
+        onChange={changeSkillText}
+      />
+      <BackdropLayout
+        type="edit"
+        title="Edit skills"
+        buttonClassName="entryControl"
+      >
         <Card>
           <EditSkillForm
             skill={skill}
