@@ -1,9 +1,55 @@
+.bulletPointsContainer {
+  margin: 0;
+  padding-left: 2.2rem;
+  list-style-type: none;
+}
+.bulletPoint {
+  position: relative;
+}
+/* the dot is the handle to drag a bullet point */
+.bulletPoint::before {
+  content: "•";
+  position: absolute;
+  left: -1.4em;
+  width: 1.4em;
+  text-align: center;
+  font-size: 14px;
+  color: rgb(78, 78, 78);
+  cursor: grab;
+}
 .inputBulletPoint {
-  border: none;
   color: rgb(78, 78, 78);
   font-size: 14px;
 }
+.removeBulletPointButton {
+  position: absolute;
+  top: 0;
+  left: -3.1rem;
+  width: 1.5rem;
+  height: 1.05rem;
+  padding: 0;
+  font-weight: bold;
+}
+.removeBulletPointButton:hover {
+  background-color: red;
+}
 
-.bulletPoint::before {
-  cursor: grab;
+/* The row of buttons under the list. It is also the space between one
+   entry and the next, so its height is fixed. */
+.bulletActions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: 0.9rem;
+  margin: 2px 0;
+  padding-left: 2.2rem;
+}
+.bulletActions button {
+  height: 0.9rem;
+  padding: 0 0.7rem;
+  font-size: 11px;
+  line-height: 0.9rem;
+}
+.addBulletPointButton:hover {
+  background-color: green;
 }

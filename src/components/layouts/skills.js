@@ -1,94 +1,28 @@
-import React, { useState, useEffect } from "react";
 import BackdropLayout from "./backdropLayout";
 import AddSkill from "../display/addSkill";
+import AutoSizeInput from "../display/autoSizeInput";
 import Card from "../display/card";
 import AddSkillForm from "../inputs/addSkillForm";
-import { DragDropContext, Droppable, Draggable } from "@hello-pangea/dnd";
+import { Droppable, Draggable } from "@hello-pangea/dnd";
 import { v4 as uuidv4 } from "uuid";
+import { useSection } from "../state/stateManager";
+import { useDragEnd, reorder } from "../utils/dragDrop";
 
-const example = [
-  {
-    id: uuidv4(),
-    skill: "Languages:",
-    skillText: "Java, Python, C/C++, SQL(Postgres), Javascript, HTML/CSS,R",
-  },
-  {
-    id: uuidv4(),
-    skill: "Frameworks:",
-    skillText: "React, Node.js, Flask, JUnit, WorkdPress, Material-UI, FastAPI",
-  },
-  {
-    id: uuidv4(),
-    skill: "Developer Tools:",
-    skillText:
-      "Git, Docker, TravisCI, Google Cloud Platform, VS Code, Visual Studio, PyCharm, IntelliJ, Eclipse",
-  },
-  {
-    id: uuidv4(),
-    skill: "Libraries",
-    skillText: "pandas, NumPy, Matplotlib",
-  },
-];
-
-export default function Skills({ provided, children }) {
-  const [skillsList, setSkillsList] = useState(
-    JSON.parse(localStorage.getItem(`skillsList-skills`)) || example
-  );
-
-  const [visibilityAddButton, setVisibilityAddButton] = useState("hidden");
-
-  const [hoveredElement, setHoveredElement] = useState(null);
-
-  function handleDelete(id) {
-    setSkillsList(skillsList.filter((sk) => sk.id !== id));
-  }
-
-  useEffect(() => {
-    localStorage.setItem(`skillsList-skills`, JSON.stringify(skillsList));
-  }, [skillsList]);
+export default function Skills({ sectionId, provided, children }) {
+  const { title, items, setTitle, setItems, addItem, deleteItem, changeItem } =
+    useSection(sectionId);
 
   function addNewSkill(skill, skillText) {
-    const newList = [
-      ...skillsList.slice(0),
-      {
-        id: uuidv4(),
-        skill: skill,
-        skillText: skillText,
-      },
-    ];
-    setSkillsList(newList);
+    addItem({ id: uuidv4(), skill: skill, skillText: skillText });
   }
 
-  function onMouseEnterSkills() {
-    setVisibilityAddButton("visible");
-  }
-
-  function onMouseLeaveSkills() {
-    setVisibilityAddButton("hidden");
-  }
-
-  function onMouseEnterSection(id) {
-    setHoveredElement(id);
-  }
-  function onMouseLeaveSection() {
-    setHoveredElement(null);
-  }
-
-  const handleOnDragEnd = (result) => {
-    if (!result.destination) return;
-
-    const items = Array.from(skillsList);
-    const [reorderedItem] = items.splice(result.source.index, 1);
-    items.splice(result.destination.index, 0, reorderedItem);
-
-    setSkillsList(items);
-  };
+  const droppableId = `list-${sectionId}`;
+  useDragEnd(droppableId, (result) => setItems(reorder(items, result)));
 
   return (
     <div
       id="skills"
-      onMouseEnter={onMouseEnterSkills}
-      onMouseLeave={onMouseLeaveSkills}
+      className="cvSection"
       ref={provided.innerRef}
       {...provided.draggableProps}
     >
@@ -97,72 +31,75 @@ export default function Skills({ provided, children }) {
           <div
             className="grabber printVisibility"
             {...provided.dragHandleProps}
+            aria-label={`Move the section ${title}`}
+            title="Drag to move the section"
           >
             ::
           </div>
-          <input
-            type="text"
-            defaultValue="SKILLS"
+          <AutoSizeInput
             className="titleInput"
-          ></input>
+            label="Section title"
+            value={title}
+            onChange={setTitle}
+          />
           {children}
         </div>
         <div className="borderBottomBlack"></div>
-        <DragDropContext onDragEnd={handleOnDragEnd}>
-          <Droppable droppableId="projectList">
-            {(provided) => (
-              <div
-                className="skillsContainer"
-                ref={provided.innerRef}
-                {...provided.droppableProps}
-              >
-                {skillsList.map(({ id, skill, skillText }, index) => (
-                  <Draggable key={id} draggableId={String(id)} index={index}>
-                    {(provided) => (
-                      <div
-                        ref={provided.innerRef}
-                        {...provided.draggableProps}
-                        {...provided.dragHandleProps}
-                        id={id}
-                        className="section"
-                        onMouseEnter={() => onMouseEnterSection(id)}
-                        onMouseLeave={onMouseLeaveSection}
+        <Droppable droppableId={droppableId} type={droppableId}>
+          {(provided) => (
+            <div
+              className="skillsContainer"
+              ref={provided.innerRef}
+              {...provided.droppableProps}
+            >
+              {items.map(({ id, skill, skillText }, index) => (
+                <Draggable key={id} draggableId={String(id)} index={index}>
+                  {(provided) => (
+                    <div
+                      ref={provided.innerRef}
+                      {...provided.draggableProps}
+                      id={id}
+                      className="section entryHost"
+                    >
+                      <button
+                        type="button"
+                        onClick={() => deleteItem(id)}
+                        className="printVisibility entryControl deleteInformationButton"
+                        aria-label={`Delete ${skill || "this line"}`}
+                        title="Delete this line"
                       >
-                        <button
-                          type="button"
-                          style={{
-                            visibility:
-                              hoveredElement === id ? "visible" : "hidden",
-                          }}
-                          onClick={() => handleDelete(id)}
-                          className="printVisibility deleteInformationButton"
-                        >
-                          -
-                        </button>
-                        <AddSkill
-                          id={`skillExample-${id}`}
-                          skill={skill}
-                          skillText={skillText}
-                          editButtonVisibility={
-                            hoveredElement === id ? "visible" : "hidden"
-                          }
-                        ></AddSkill>
+                        -
+                      </button>
+                      <AddSkill
+                        skill={skill}
+                        skillText={skillText}
+                        onChange={(changes) => changeItem(id, changes)}
+                      ></AddSkill>
+                      <div
+                        className="entryGrabber printVisibility"
+                        {...provided.dragHandleProps}
+                        aria-label={`Move ${skill || "this line"}`}
+                        title="Drag to reorder"
+                      >
+                        ::
                       </div>
-                    )}
-                  </Draggable>
-                ))}
-                {provided.placeholder}
-              </div>
-            )}
-          </Droppable>
-        </DragDropContext>
+                    </div>
+                  )}
+                </Draggable>
+              ))}
+              {provided.placeholder}
+            </div>
+          )}
+        </Droppable>
       </div>
-      <BackdropLayout type="add" buttonVisibility={visibilityAddButton}>
+      <BackdropLayout
+        type="add"
+        title={`Add a line to ${title || "this section"}`}
+        buttonClassName="sectionControl"
+      >
         <Card>
           <AddSkillForm
-            addNewSkill={(id, skill, skillText) =>
-              addNewSkill(id, skill, skillText)
-            }
+            addNewSkill={(skill, skillText) => addNewSkill(skill, skillText)}
           />
         </Card>
       </BackdropLayout>

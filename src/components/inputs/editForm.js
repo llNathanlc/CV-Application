@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import { useState } from "react";
 import BulletPoints from "../display/bulletPoints";
 import "./forms.css";
 
@@ -31,7 +31,7 @@ export default function EditForm({
 
   return (
     <form onSubmit={onSubmit} className="informationFormContainer">
-      <label htmlFor="name" className="formRow">
+      <label className="formRow">
         <div className="labelForm">Name</div>
         <input
           name="name"
@@ -41,7 +41,7 @@ export default function EditForm({
           onChange={(e) => setNewName(e.target.value)}
         />
       </label>
-      <label htmlFor="date" className="formRow">
+      <label className="formRow">
         <div className="labelForm">Date</div>
         <input
           name="date"
@@ -51,7 +51,7 @@ export default function EditForm({
           onChange={(e) => setNewDate(e.target.value)}
         />
       </label>
-      <label htmlFor="information" className="formRow">
+      <label className="formRow">
         <div className="labelForm">Information</div>
         <input
           name="information"
@@ -61,7 +61,7 @@ export default function EditForm({
           onChange={(e) => setNewInformation(e.target.value)}
         />
       </label>
-      <label htmlFor="place" className="formRow">
+      <label className="formRow">
         <div className="labelForm">Place</div>
         <input
           name="place"
@@ -74,10 +74,9 @@ export default function EditForm({
       <BulletPoints
         bulletPoints={newBulletPoints}
         onChangeBulletPoints={(e) => setNewBulletPoints(e)}
-        visibility={"visible"}
       />
-      <button type="submit" className="changeButton-EditForm">
-        change
+      <button type="submit" className="formButton">
+        Change
       </button>
     </form>
   );

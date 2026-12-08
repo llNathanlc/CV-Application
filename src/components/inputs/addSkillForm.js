@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 
 export default function AddSkillForm({ addNewSkill }) {
   const [skill, setSkill] = useState("");
@@ -12,7 +12,7 @@ export default function AddSkillForm({ addNewSkill }) {
 
   return (
     <form onSubmit={onSubmit} className="informationFormContainer">
-      <label htmlFor="skill" className="formRow">
+      <label className="formRow">
         <div className="labelForm">Title</div>
         <input
           name="skill"
@@ -22,7 +22,7 @@ export default function AddSkillForm({ addNewSkill }) {
           onChange={(e) => setSkill(e.target.value)}
         />
       </label>
-      <label htmlFor="skillText" className="formRow">
+      <label className="formRow">
         <div className="labelForm">Skills</div>
         <input
           name="skillText"
@@ -32,7 +32,9 @@ export default function AddSkillForm({ addNewSkill }) {
           onChange={(e) => setSkillText(e.target.value)}
         />
       </label>
-      <button type="submit">Add</button>
+      <button type="submit" className="formButton">
+        Add
+      </button>
     </form>
   );
 }

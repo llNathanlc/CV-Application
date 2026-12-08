@@ -1,4 +1,5 @@
-import React, { useState } from "react";
+import { useState } from "react";
+import "./forms.css";
 
 export default function AddSectionForm({ addNewSection }) {
   const [title, setTitle] = useState("TITLE");
@@ -8,7 +9,7 @@ export default function AddSectionForm({ addNewSection }) {
   }
   return (
     <form onSubmit={onSubmit} className="informationFormContainer">
-      <label htmlFor="title" className="formRow">
+      <label className="formRow">
         <div className="labelForm">Title</div>
         <input
           name="title"
@@ -19,8 +20,8 @@ export default function AddSectionForm({ addNewSection }) {
           onChange={(e) => setTitle(e.target.value)}
         />
       </label>
-      <button type="submit" className="printVisibility">
-        add
+      <button type="submit" className="formButton">
+        Add
       </button>
     </form>
   );

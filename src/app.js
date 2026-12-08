@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useRef } from "react";
 import Information from "./components/layouts/information";
 import Education from "./components/layouts/education";
 import Experience from "./components/layouts/experience";
@@ -6,149 +6,154 @@ import Projects from "./components/layouts/projects";
 import Skills from "./components/layouts/skills";
 import NewSection from "./components/layouts/newSection";
 import AddSectionForm from "./components/inputs/addSectionForm";
+import ResetForm from "./components/inputs/resetForm";
 import BackdropLayout from "./components/layouts/backdropLayout";
 import Card from "./components/display/card";
-import { DragDropContext, Droppable, Draggable } from "@hello-pangea/dnd";
+import { Droppable, Draggable } from "@hello-pangea/dnd";
 import "./components/layouts/parts.css";
 import "./app.css";
-import { v4 as uuidv4 } from "uuid";
 import A4Sheet from "./components/display/A4Sheet";
-import jsPDF from "jspdf";
-import domtoimage from "dom-to-image";
+import { jsPDF } from "jspdf";
+import { toPng } from "html-to-image";
+import {
+  useCv,
+  usePages,
+  serializeCv,
+  parseCv,
+} from "./components/state/stateManager";
+import { DragDropProvider } from "./components/utils/dragDrop";
+
+const COMPONENT_MAP = {
+  Information: Information,
+  Education: Education,
+  Experience: Experience,
+  Projects: Projects,
+  Skills: Skills,
+  NewSection: NewSection,
+};
 
 function App() {
-  const COMPONENT_MAP = {
-    Information: Information,
-    Education: Education,
-    Experience: Experience,
-    Projects: Projects,
-    Skills: Skills,
-    NewSection: NewSection,
-  };
-  const [buttonVisibility, setButtonVisibility] = useState("hidden");
-  const [hoveredElement, setHoveredElement] = useState(null);
+  const { cv, replaceCv, resetCv } = useCv();
+  const { pages, setPages, addSection } = usePages();
 
-  const [pages, setPages] = useState(() => {
-    const savedPages = localStorage.getItem("pages");
-    if (savedPages) {
-      return JSON.parse(savedPages).map((page) => {
-        return page.map((item) => {
-          return {
-            ...item,
-            component: COMPONENT_MAP[item.componentName],
-          };
-        });
-      });
-    } else {
-      return [
-        [
-          { id: uuidv4(), componentName: "Information", props: {} },
-          { id: uuidv4(), componentName: "Education", props: {} },
-          { id: uuidv4(), componentName: "Experience", props: {} },
-          { id: uuidv4(), componentName: "Projects", props: {} },
-          { id: uuidv4(), componentName: "Skills", props: {} },
-        ],
-      ].map((page) => {
-        return page.map((item) => {
-          return {
-            ...item,
-            component: COMPONENT_MAP[item.componentName],
-          };
-        });
-      });
-    }
-  });
+  const [dragging, setDragging] = useState(false);
+  const [message, setMessage] = useState("");
 
-  useEffect(() => {
-    localStorage.setItem("pages", JSON.stringify(pages));
-  }, [pages]);
+  const pagesContainer = useRef(null);
+  const fileInput = useRef(null);
 
-  function addNewSection(e) {
+  function addNewSection(title) {
+    addSection(title);
+  }
+
+  // A page is full: its last section goes to the top of the next page
+  // (a new one when it was the last page)
+  function addNewPage(pageIndex) {
     setPages((oldPages) => {
+      const page = oldPages[pageIndex];
+      // a single section longer than the sheet has nowhere to go
+      if (!page || page.length < 2) return oldPages;
+
       const newPages = [...oldPages];
-      const newSection = {
-        id: uuidv4(),
-        componentName: "NewSection", // Store the name here
-        props: { title: e },
-      };
-      const lastPageIndex = newPages.length - 1;
-      newPages[lastPageIndex] = [...newPages[lastPageIndex], newSection];
+      newPages[pageIndex] = page.slice(0, -1);
+      newPages[pageIndex + 1] = [
+        page[page.length - 1],
+        ...(oldPages[pageIndex + 1] || []),
+      ];
       return newPages;
     });
   }
-
-  const addNewPage = () => {
-    setPages((oldPages) => {
-      const newPages = [...oldPages];
-
-      const contents = newPages[newPages.length - 1].splice(-1);
-      console.log(contents);
-
-      // Add a new page with the contents
-      newPages.push(contents);
-      console.log(newPages);
-      return newPages;
-    });
-  };
   function handleDelete(id, pageIndex) {
     setPages((oldPages) => {
       const newPages = [...oldPages];
       newPages[pageIndex] = newPages[pageIndex].filter(
-        (item) => item.id !== id
+        (item) => item.id !== id,
       );
-      const finalPages = newPages.filter((page) => page.length !== 0);
-      return finalPages;
+      return newPages;
     });
   }
-  function onMouseEnter() {
-    setButtonVisibility("visible");
-  }
 
-  function onMouseLeave() {
-    setButtonVisibility("hidden");
+  // "Jake Ryan" -> "Jake-Ryan-CV.pdf"
+  function fileName(extension) {
+    const name = cv.header.name
+      .trim()
+      .replace(/[^\p{L}\p{N}]+/gu, "-")
+      .replace(/^-|-$/g, "");
+    return `${name ? `${name}-CV` : "CV"}.${extension}`;
   }
-  function onMouseEnterSection(id) {
-    setHoveredElement(id);
-  }
-  function onMouseLeaveSection() {
-    setHoveredElement(null);
-  }
-
 
   function printButton() {
     window.print();
   }
-  const generatePDF = () => {
-    const node = document.getElementById("page");
+  const generatePDF = async () => {
+    const container = pagesContainer.current;
 
-    domtoimage
-      .toPng(node, {
-        height: node.offsetHeight * 2,
-        width: node.offsetWidth * 2,
-        style: {
-          transform: "scale(2)",
-          transformOrigin: "top left",
-          width: node.offsetWidth + "px",
-          height: node.offsetHeight + "px",
-        },
-      })
-      .then((dataUrl) => {
-        const img = new Image();
-        img.src = dataUrl;
+    // Hide the editing controls (grabbers, +/- and Edit buttons) while the
+    // snapshots are taken, without changing the layout of the sheets
+    container.classList.add("exporting");
+    setMessage("");
 
-        img.onload = function () {
-          const pdf = new jsPDF("p", "mm", "a4");
-          const imgProps = pdf.getImageProperties(img);
-          const pdfWidth = pdf.internal.pageSize.getWidth();
-          const pdfHeight = (imgProps.height * pdfWidth) / imgProps.width;
-          pdf.addImage(img, "PNG", 0, 0, pdfWidth, pdfHeight);
-          pdf.save("download.pdf");
-        };
-      })
-      .catch((error) => {
-        console.error("oops, something went wrong!", error);
-      });
+    try {
+      const pdf = new jsPDF("p", "mm", "a4");
+      const pdfWidth = pdf.internal.pageSize.getWidth();
+      const sheets = Array.from(container.querySelectorAll(".page"));
+
+      // One snapshot per sheet, each one on its own page of the PDF
+      for (const [index, node] of sheets.entries()) {
+        const dataUrl = await toPng(node, {
+          pixelRatio: 2,
+          backgroundColor: "#ffffff",
+          // the sheet is centered on screen with a margin, which would
+          // push it sideways out of the snapshot
+          style: { margin: "0" },
+        });
+        const imgProps = pdf.getImageProperties(dataUrl);
+        const pdfHeight = (imgProps.height * pdfWidth) / imgProps.width;
+        if (index > 0) pdf.addPage();
+        pdf.addImage(dataUrl, "PNG", 0, 0, pdfWidth, pdfHeight);
+      }
+      pdf.save(fileName("pdf"));
+    } catch (error) {
+      console.error("Could not generate the PDF", error);
+      setMessage("Could not generate the PDF.");
+    } finally {
+      container.classList.remove("exporting");
+    }
   };
+
+  // Save: the whole CV goes into a file that Load can open again, in this
+  // browser or in any other
+  function saveButton() {
+    const file = new Blob([serializeCv(cv)], { type: "application/json" });
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(file);
+    link.download = fileName("json");
+    link.click();
+    URL.revokeObjectURL(link.href);
+    setMessage("");
+  }
+  function loadButton() {
+    fileInput.current.click();
+  }
+  function onFileChosen(e) {
+    const file = e.target.files[0];
+    // so choosing the same file again still counts as a change
+    e.target.value = "";
+    if (!file) return;
+
+    file
+      .text()
+      .then((fileText) => {
+        replaceCv(parseCv(fileText));
+        setMessage("");
+      })
+      .catch((error) => setMessage(error.message));
+  }
+  function resetButton() {
+    resetCv();
+    setMessage("");
+  }
+
   const handleOnDragEnd = (result) => {
     if (!result.destination) return;
 
@@ -179,77 +184,124 @@ function App() {
     }
   };
 
-  function checkOverflow(element) {
-    return element.scrollHeight > element.clientHeight;
-  }
-
   return (
     <div>
-      <div>
-        <button
-          type="button"
-          className="printVisibility printButton"
-          onClick={printButton}
-        >
-          Print
-        </button>
-        <button
-          type="button"
-          className="printVisibility printButton"
-          onClick={generatePDF}
-        >
-          Download as PDF
-        </button>
-        <BackdropLayout
-          type="add"
-          addButtonClassName={"addSectionButton"}
-          buttonVisibility={"visible"}
-        >
-          <Card>
-            <AddSectionForm addNewSection={(e) => addNewSection(e)} />
-          </Card>
-        </BackdropLayout>
+      <div className="toolbar printVisibility" role="toolbar" aria-label="CV">
+        <div className="toolbarTitle">CV Application</div>
+        <div className="toolbarGroup">
+          <BackdropLayout
+            type="text"
+            label="+ Section"
+            title="Add a new section to the CV"
+            buttonClassName="toolbarButton addSectionButton"
+          >
+            <Card>
+              <AddSectionForm addNewSection={(e) => addNewSection(e)} />
+            </Card>
+          </BackdropLayout>
+        </div>
+        <div className="toolbarGroup">
+          <button
+            type="button"
+            className="toolbarButton saveButton"
+            title="Download the CV as a file you can load again later"
+            onClick={saveButton}
+          >
+            Save
+          </button>
+          <button
+            type="button"
+            className="toolbarButton"
+            title="Open a CV file saved with the Save button"
+            onClick={loadButton}
+          >
+            Load
+          </button>
+          <input
+            ref={fileInput}
+            type="file"
+            accept=".json,application/json"
+            onChange={onFileChosen}
+            style={{ display: "none" }}
+            tabIndex={-1}
+            aria-hidden="true"
+          />
+          <BackdropLayout
+            type="text"
+            label="Reset"
+            title="Reset the CV to the example"
+            buttonClassName="toolbarButton resetButton"
+          >
+            <Card>
+              <ResetForm resetCv={resetButton} />
+            </Card>
+          </BackdropLayout>
+        </div>
+        <div className="toolbarGroup">
+          <button
+            type="button"
+            className="toolbarButton printButton"
+            title="Print the CV"
+            onClick={printButton}
+          >
+            Print
+          </button>
+          <button
+            type="button"
+            className="toolbarButton printButton"
+            title="Download the CV as a PDF"
+            onClick={generatePDF}
+          >
+            Download PDF
+          </button>
+        </div>
+        {message && (
+          <div className="toolbarMessage" role="alert">
+            {message}
+          </div>
+        )}
       </div>
-      <div style={{ display: "flex", gap: "1rem" }}>
-        <DragDropContext onDragEnd={handleOnDragEnd}>
+      <div className="pages" ref={pagesContainer}>
+        <DragDropProvider
+          onDragStart={() => setDragging(true)}
+          onDragEnd={(result) => {
+            setDragging(false);
+            if (result.type === "SECTION") handleOnDragEnd(result);
+          }}
+        >
           {pages.map((page, pageIndex) => (
-            <A4Sheet key={pageIndex} addNewPage={addNewPage}>
-              <Droppable droppableId={String(pageIndex)}>
+            <A4Sheet
+              key={pageIndex}
+              onOverflow={() => addNewPage(pageIndex)}
+              paused={dragging}
+            >
+              <Droppable droppableId={String(pageIndex)} type="SECTION">
                 {(provided) => (
                   <div
                     id={`page-${pageIndex}`}
                     ref={provided.innerRef}
                     {...provided.droppableProps}
-                    onMouseEnter={onMouseEnter}
-                    onMouseLeave={onMouseLeave}
                   >
-                    {page.map(({ id, componentName, props }, index) => (
+                    {page.map(({ id, componentName }, index) => (
                       <Draggable
                         key={id}
                         draggableId={String(id)}
                         index={index}
                       >
                         {(provided) => (
-                          <div
-                            onMouseEnter={() => onMouseEnterSection(id)}
-                            onMouseLeave={onMouseLeaveSection}
-                          >
+                          <div className="sectionHost">
                             {React.createElement(
                               COMPONENT_MAP[componentName],
-                              { ...props, provided },
+                              { sectionId: id, provided },
                               <button
                                 type="button"
                                 onClick={() => handleDelete(id, pageIndex)}
-                                style={{
-                                  visibility:
-                                    hoveredElement === id
-                                      ? "visible"
-                                      : "hidden",
-                                }}
-                                className="printVisibility deleteSectionButton"
+                                className="printVisibility sectionControl deleteSectionButton"
+                                aria-label="Delete this section"
+                                title="Delete this section"
                               >
                                 -
-                              </button>
+                              </button>,
                             )}
                           </div>
                         )}
@@ -261,7 +313,7 @@ function App() {
               </Droppable>
             </A4Sheet>
           ))}
-        </DragDropContext>
+        </DragDropProvider>
       </div>
     </div>
   );

@@ -1,6 +1,15 @@
+/* Roboto for the application itself (toolbar, buttons, popups) */
 @font-face {
   font-family: "Roboto";
-  src: url("./resources/fonts/Roboto-Regular.ttf");
+  font-weight: 400;
+  font-display: swap;
+  src: url("./resources/fonts/Roboto-Regular.ttf") format("truetype");
+}
+@font-face {
+  font-family: "Roboto";
+  font-weight: 700;
+  font-display: swap;
+  src: url("./resources/fonts/Roboto-Bold.ttf") format("truetype");
 }
 html,
 body,
@@ -121,127 +130,241 @@ table {
   border-spacing: 0;
 }
 
+:root {
+  --ui-font: "Roboto", system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* The CV has one font, the same on screen, in the PDF and on paper */
+  --cv-font:
+    "Times New Roman", Times, "Liberation Serif", "Nimbus Roman", serif;
+  --blue: rgb(36, 103, 228);
+  --blue-dark: rgb(24, 78, 180);
+  --blue-soft: rgb(222, 233, 255);
+}
 body {
   margin: 0;
   position: relative;
+  background-color: rgb(245, 245, 245);
+  font-family: var(--ui-font);
 }
-html,
-body,
 input,
-button {
-  font-family: monospace;
-  letter-spacing: -1px;
+textarea {
+  font-family: inherit;
 }
 #app {
-  display: flex;
-  justify-content: center;
-  background-color: rgb(245, 245, 245);
-  padding: 1rem;
+  padding: 0 1rem 2rem 1rem;
   cursor: default;
 }
-#page {
+
+/* ---------- buttons ---------- */
+
+button {
+  border: none;
+  background-color: var(--blue-soft);
+  color: var(--blue-dark);
+  border-radius: 20px;
+  padding: 0 1rem 0 1rem;
+  font-family: var(--ui-font);
+  font-size: 13px;
+  line-height: 1.2;
+  cursor: pointer;
+}
+button:hover {
+  background-color: var(--blue);
+  color: white;
+}
+/* whoever moves with the keyboard always sees where they are */
+:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+input:hover,
+textarea:hover {
+  cursor: pointer;
+}
+input:focus,
+textarea:focus {
+  cursor: text;
+}
+
+/* ---------- toolbar ---------- */
+
+.toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.5rem;
+  margin: 0 -1rem 1rem -1rem;
+  padding: 0.6rem 1rem;
+  background-color: white;
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.12);
+}
+.toolbarTitle {
+  margin-right: auto;
+  font-size: 1.15rem;
+  font-weight: bold;
+  color: rgb(60, 60, 60);
+}
+.toolbarGroup {
+  display: flex;
+  gap: 0.5rem;
+}
+.toolbarButton {
+  padding: 0.55rem 1.2rem;
+  background-color: var(--blue);
+  color: white;
+  font-size: 1rem;
+  font-weight: bold;
+  white-space: nowrap;
+}
+.toolbarButton:hover {
+  background-color: var(--blue-dark);
+}
+.toolbarMessage {
+  flex-basis: 100%;
+  color: rgb(200, 0, 0);
+}
+
+/* ---------- the sheets ---------- */
+
+.pages {
+  display: flex;
+  flex-wrap: wrap;
+  /* on a screen narrower than the sheet it starts at the left edge, so
+     all of it can be reached by scrolling */
+  justify-content: flex-start;
+  justify-content: safe center;
+  gap: 1rem;
+}
+/* A real A4: what is on the screen is what the PDF and the printer give */
+.page {
+  box-sizing: border-box;
+  flex: none;
   display: flex;
   flex-direction: column;
 
   width: 210mm;
   height: 297mm;
-  padding: 10mm;
-  margin: auto;
+  padding: 12mm 15mm;
   background: white;
   box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
   position: relative;
+
+  font-family: var(--cv-font);
+  line-height: 1.2;
+  color: rgb(78, 78, 78);
 }
-button {
-  border: none;
-  background-color: rgb(164, 195, 253);
-  color: rgb(255, 255, 255);
-  border-radius: 20px;
-  padding: 0 1rem 0 1rem;
-}
-button:hover {
-  cursor: pointer;
-  background-color: rgb(36, 103, 228);
-}
-::marker.hover {
-  color: rgb(69, 69, 69);
-  cursor: context-menu;
-}
-li {
-  list-style-type: none;
-  position: relative;
-}
-li::before {
-  content: "•";
-  font-size: 0.8rem;
+.pageOverflow {
   position: absolute;
-  left: -1em;
-  cursor: grab;
+  bottom: 2mm;
+  left: 0;
+  width: 100%;
+  text-align: center;
+  color: rgb(200, 0, 0);
+  font-family: var(--ui-font);
+  font-size: 12px;
 }
-ul {
+
+/* ---------- editing controls ----------
+   The +, - and Edit buttons of a section, an entry or a bullet point show
+   while the mouse is over it and while the keyboard (or a tap) is inside
+   it. They are transparent, never removed: the sheet has the same layout
+   with and without them, and the Tab key still reaches them. */
+
+.sectionControl,
+.entryControl,
+.bulletControl {
+  opacity: 0;
+  pointer-events: none;
+}
+.sectionHost:hover .sectionControl,
+.sectionHost:focus-within .sectionControl,
+.entryHost:hover .entryControl,
+.entryHost:focus-within .entryControl,
+.bulletHost:hover .bulletControl,
+.bulletHost:focus-within .bulletControl {
+  opacity: 1;
+  pointer-events: auto;
+}
+/* fields on the sheet: a hint that they can be edited */
+.page .autoSize:hover {
+  background-color: rgb(240, 245, 255);
+}
+.page .autoSize > :focus-visible {
+  outline: 1px dashed var(--blue);
+  outline-offset: 1px;
+}
+/* Fingers need bigger targets than the mouse. The buttons keep their size
+   (the layout of the sheet must not depend on the device) and get a wider
+   invisible area around them instead. */
+@media (pointer: coarse) {
+  .bulletActions button,
+  .addButton,
+  .deleteInformationButton,
+  .deleteSectionButton,
+  .grabber,
+  .entryGrabber {
+    position: relative;
+  }
+  .page button::after,
+  .grabber::after,
+  .entryGrabber::after {
+    content: "";
+    position: absolute;
+    inset: -8px;
+  }
+}
+
+/* ---------- PDF and print ---------- */
+
+.exporting .printVisibility,
+.exporting .autoSize.isEmpty::after {
+  visibility: hidden !important;
+}
+.exporting .headerField.isEmpty {
+  display: none;
+}
+.exporting .page .autoSize {
+  background: none;
+}
+
+@page {
+  size: A4;
   margin: 0;
 }
-.formRow {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-.inputForm {
-  font-size: larger;
-  background-color: rgb(255, 255, 255);
-  border: none;
-  border-bottom: rgb(117, 117, 117) solid 1px;
-}
-.inputForm:hover {
-  border-bottom: rgb(45, 129, 255) solid 1px;
-  outline: rgb(45, 129, 255) solid 1px;
-}
-.inputForm:focus {
-  border-bottom: rgb(4, 48, 109) solid 1px;
-  outline: rgb(4, 48, 109) solid 1px;
-}
-.labelForm {
-  font-size: larger;
-  color: rgb(0, 140, 255);
-}
-input:hover {
-  cursor: pointer;
-}
-input:focus {
-  cursor: text;
-}
 @media print {
-  html,
-  body,
-  input,
-  button {
-    font-family: 'Times New Roman', Times, serif;
-    letter-spacing: 0;
-  }
-  html,
   body {
-    visibility: hidden;
+    background: none;
   }
-  #page {
-    visibility: visible;
-    width: 100%;
-    height: 100%;
-    padding-top: 0;
-    box-shadow: none;
+  #app {
+    padding: 0;
   }
-  .printVisibility {
+  .toolbar,
+  .backdropContainer {
     display: none;
+  }
+  /* one sheet per printed page, each one exactly as it is on screen */
+  .pages {
+    display: block;
+  }
+  .page {
+    box-shadow: none;
+    break-after: page;
+    break-inside: avoid;
+    overflow: hidden;
+  }
+  .page:last-child {
+    break-after: auto;
+  }
+  .printVisibility,
+  .autoSize.isEmpty::after {
     visibility: hidden !important;
   }
-  .section {
-    margin: 0;
+  .headerField.isEmpty {
+    display: none;
   }
-  .sectionTitle {
-    margin-top: 16px;
-  }
-  .informationContainer {
-    gap: 1rem;
-  }
-  .inputBulletPoint,.input-Skill,.nameSection,.input-Black,.input-Header,.titleInput{
-    font-size: 16px;
+  .page .autoSize {
+    background: none;
   }
 }

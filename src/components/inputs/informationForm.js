@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 
 export default function InformationForm({
   changeName,
@@ -29,7 +29,7 @@ export default function InformationForm({
 
   return (
     <form onSubmit={onSubmit} className="informationFormContainer">
-      <label htmlFor="name" className="formRow">
+      <label className="formRow">
         <div className="labelForm">Name</div>
         <input
           name="name"
@@ -39,8 +39,8 @@ export default function InformationForm({
           onChange={(e) => setNewName(e.target.value)}
         />
       </label>
-      <label htmlFor="tlfNumber" className="formRow">
-        <div className="labelForm">Telefon Number</div>
+      <label className="formRow">
+        <div className="labelForm">Phone number</div>
         <input
           name="tlfNumber"
           type="text"
@@ -49,7 +49,7 @@ export default function InformationForm({
           onChange={(e) => setNewTlfNumber(e.target.value)}
         />
       </label>
-      <label htmlFor="email" className="formRow">
+      <label className="formRow">
         <div className="labelForm">Email</div>
         <input
           name="email"
@@ -59,8 +59,8 @@ export default function InformationForm({
           onChange={(e) => setNewEmail(e.target.value)}
         />
       </label>
-      <label htmlFor="linkedin" className="formRow">
-        <div className="labelForm">Linkedin</div>
+      <label className="formRow">
+        <div className="labelForm">LinkedIn</div>
         <input
           name="linkedin"
           type="text"
@@ -69,8 +69,8 @@ export default function InformationForm({
           onChange={(e) => setNewLinkedin(e.target.value)}
         />
       </label>
-      <label htmlFor="github" className="formRow">
-        <div className="labelForm">Github</div>
+      <label className="formRow">
+        <div className="labelForm">GitHub</div>
         <input
           name="github"
           type="text"
@@ -79,8 +79,8 @@ export default function InformationForm({
           onChange={(e) => setNewGithub(e.target.value)}
         />
       </label>
-      <button type="submit" className="changeButton-InformationForm">
-        change
+      <button type="submit" className="formButton">
+        Change
       </button>
     </form>
   );
