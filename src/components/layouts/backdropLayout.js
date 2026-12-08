@@ -1,32 +1,45 @@
-import React, { useState } from "react";
+import { useCallback, useState } from "react";
 import Backdrop from "../display/backdrop";
 
-export default function BackdropLayout({ children, type, buttonVisibility, addButtonClassName }) {
+export default function BackdropLayout({
+  children,
+  type,
+  buttonVisibility,
+  addButtonClassName = "",
+  label,
+}) {
   const [showBackdrop, setShowBackdrop] = useState(false);
 
-  function toggleBackdrop() {
-    setShowBackdrop(!showBackdrop);
-  }
+  const openBackdrop = () => setShowBackdrop(true);
+  const closeBackdrop = useCallback(() => setShowBackdrop(false), []);
+
   return (
     <>
-      {showBackdrop && (
-        <Backdrop onClose={() => toggleBackdrop()}>{children}</Backdrop>
-      )}
+      {showBackdrop && <Backdrop onClose={closeBackdrop}>{children}</Backdrop>}
       {type === "edit" ? (
         <button
           type="button"
-          onClick={toggleBackdrop}
-          style={{ visibility: `${buttonVisibility}` }}
+          onClick={openBackdrop}
+          style={{ visibility: buttonVisibility }}
           className="editButton printVisibility"
         >
           Edit
         </button>
+      ) : type === "text" ? (
+        <button
+          type="button"
+          onClick={openBackdrop}
+          style={{ visibility: buttonVisibility }}
+          className={`${addButtonClassName} printVisibility`.trim()}
+        >
+          {label}
+        </button>
       ) : (
         <button
           type="button"
-          onClick={toggleBackdrop}
-          style={{ visibility: `${buttonVisibility}` }}
-          className={`${addButtonClassName} addButton printVisibility`}
+          onClick={openBackdrop}
+          style={{ visibility: buttonVisibility }}
+          className={`${addButtonClassName} addButton printVisibility`.trim()}
         >
           +
         </button>

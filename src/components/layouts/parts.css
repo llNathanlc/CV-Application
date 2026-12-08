@@ -12,7 +12,7 @@
   font-weight: bolder;
   color: rgb(78, 78, 78);
 }
-.borderBottomBlack{
+.borderBottomBlack {
   margin-bottom: 1rem;
   border-bottom: solid 1px rgb(138, 138, 138);
 }
@@ -59,7 +59,6 @@
   background-color: green;
 }
 .addSectionButton {
- 
   font-weight: bolder;
   font-size: 1.2rem;
   width: max-content;
@@ -78,7 +77,15 @@
   width: max-content;
   height: max-content;
   padding: 1rem 2rem 1rem 2rem;
- 
+}
+.resetButton:hover,
+.resetButton-ResetForm:hover {
+  background-color: red;
+}
+.resetButton-ResetForm {
+  padding: 0.6rem 0 0.6rem 0;
+  font-size: x-large;
+  font-weight: bolder;
 }
 .section {
   display: flex;
@@ -126,4 +133,3 @@
   flex-direction: column;
   gap: 0.2rem;
 }
-

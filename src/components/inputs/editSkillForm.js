@@ -1,4 +1,5 @@
-import React, { useState } from "react";
+import { useState } from "react";
+import inputWidth from "../utils/functions";
 
 export default function EditSkillForm({
   skill,
@@ -32,7 +33,7 @@ export default function EditSkillForm({
           name="skillText"
           type="text"
           className="inputForm"
-          style={{ width: (newSkillText.length + 1) * 6.7 }}
+          style={{ width: inputWidth(newSkillText) }}
           value={newSkillText}
           onChange={(e) => setNewSkillText(e.target.value)}
         />

@@ -1,6 +1,7 @@
-import React, { useState, useEffect } from "react";
-import changeWidthDinamically from "../utils/functions";
-import { DragDropContext, Droppable, Draggable } from "@hello-pangea/dnd";
+import { useId, useState } from "react";
+import inputWidth from "../utils/functions";
+import { Droppable, Draggable } from "@hello-pangea/dnd";
+import { useDragEnd, reorder } from "../utils/dragDrop";
 import { v4 as uuidv4 } from "uuid";
 import "./bulletPoints.css";
 
@@ -29,21 +30,18 @@ export default function BulletPoints({
   function handleAdd() {
     const newBulletPoints = [
       ...bulletPoints,
-      { id: uuidv4(), key: uuidv4(), bulletPoint: "Bullet point" },
+      { id: uuidv4(), bulletPoint: "Bullet point" },
     ];
 
     onChangeBulletPoints(newBulletPoints);
   }
 
-  const handleOnDragEnd = (result) => {
-    if (!result.destination) return;
-
-    const items = Array.from(bulletPoints);
-    const [reorderedItem] = items.splice(result.source.index, 1);
-    items.splice(result.destination.index, 0, reorderedItem);
-
-    onChangeBulletPoints(items);
-  };
+  // The same bullet points can be on the sheet and in the edit popup at the
+  // same time, so every list needs ids of its own for the drag and drop
+  const droppableId = `bullets-${useId()}`;
+  useDragEnd(droppableId, (result) =>
+    onChangeBulletPoints(reorder(bulletPoints, result)),
+  );
 
   function onMouseEnter(id) {
     setHoveredElement(id);
@@ -54,55 +52,56 @@ export default function BulletPoints({
 
   return (
     <>
-      <DragDropContext onDragEnd={handleOnDragEnd}>
-        <Droppable droppableId="bulletPointsList">
-          {(provided) => (
-            <ul className="bulletPointsContainer" ref={provided.innerRef}>
-              {bulletPoints.map(({ id, key, bulletPoint }, index) => (
-                <Draggable key={key} draggableId={String(id)} index={index}>
-                  {(provided) => (
-                    <li
-                      id={`bulletpoint ${id}`}
-                      ref={provided.innerRef}
-                      onMouseEnter={() => onMouseEnter(id)}
-                      {...provided.draggableProps}
-                      {...provided.dragHandleProps}
-                      onMouseLeave={onMouseLeave}
-                      className="bulletPoint"
-                    >
-                      <label htmlFor={id}>
-                        <input
-                          type="text"
-                          className="inputBulletPoint"
-                          style={{ width: `${bulletPoint.length * 7}px` }}
-                          name={id}
-                          value={bulletPoint}
-                          onChange={(e) => {
-                            changeWidthDinamically(e);
-                            updateBulletPoint(id, e);
-                          }}
-                        />
-                      </label>
-                      <button
-                        type="button"
-                        className="printVisibility removeBulletPointButton"
-                        style={{
-                          visibility:
-                            hoveredElement === id ? "visible" : "hidden",
+      <Droppable droppableId={droppableId} type={droppableId}>
+        {(provided) => (
+          <ul className="bulletPointsContainer" ref={provided.innerRef}>
+            {bulletPoints.map(({ id, bulletPoint }, index) => (
+              <Draggable
+                key={id}
+                draggableId={`${droppableId}-${id}`}
+                index={index}
+              >
+                {(provided) => (
+                  <li
+                    id={`bulletpoint ${id}`}
+                    ref={provided.innerRef}
+                    onMouseEnter={() => onMouseEnter(id)}
+                    {...provided.draggableProps}
+                    {...provided.dragHandleProps}
+                    onMouseLeave={onMouseLeave}
+                    className="bulletPoint"
+                  >
+                    <label htmlFor={id}>
+                      <input
+                        type="text"
+                        className="inputBulletPoint"
+                        style={{ width: inputWidth(bulletPoint) }}
+                        name={id}
+                        value={bulletPoint}
+                        onChange={(e) => {
+                          updateBulletPoint(id, e);
                         }}
-                        onClick={() => handleDelete(id)}
-                      >
-                        -
-                      </button>
-                    </li>
-                  )}
-                </Draggable>
-              ))}
-              {provided.placeholder}
-            </ul>
-          )}
-        </Droppable>
-      </DragDropContext>
+                      />
+                    </label>
+                    <button
+                      type="button"
+                      className="printVisibility removeBulletPointButton"
+                      style={{
+                        visibility:
+                          hoveredElement === id ? "visible" : "hidden",
+                      }}
+                      onClick={() => handleDelete(id)}
+                    >
+                      -
+                    </button>
+                  </li>
+                )}
+              </Draggable>
+            ))}
+            {provided.placeholder}
+          </ul>
+        )}
+      </Droppable>
       <button
         type="button"
         className="printVisibility addBulletPointButton"

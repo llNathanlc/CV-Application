@@ -125,12 +125,15 @@ body {
   margin: 0;
   position: relative;
 }
+:root {
+  --char-spacing: -1px;
+}
 html,
 body,
 input,
 button {
   font-family: monospace;
-  letter-spacing: -1px;
+  letter-spacing: var(--char-spacing);
 }
 #app {
   display: flex;
@@ -139,7 +142,7 @@ button {
   padding: 1rem;
   cursor: default;
 }
-#page {
+.page {
   display: flex;
   flex-direction: column;
 
@@ -209,24 +212,66 @@ input:hover {
 input:focus {
   cursor: text;
 }
+.pages {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1rem;
+}
+.pageOverflow {
+  position: absolute;
+  bottom: 2mm;
+  left: 0;
+  width: 100%;
+  text-align: center;
+  color: rgb(200, 0, 0);
+  font-size: 12px;
+}
+.toolbarMessage {
+  margin: 0.5rem 0;
+  color: rgb(200, 0, 0);
+}
+.exporting .printVisibility {
+  visibility: hidden !important;
+}
 @media print {
   html,
   body,
   input,
   button {
-    font-family: 'Times New Roman', Times, serif;
-    letter-spacing: 0;
+    font-family: "Times New Roman", Times, serif;
+  }
+  :root {
+    --char-spacing: 0px;
   }
   html,
   body {
     visibility: hidden;
   }
-  #page {
+  .page {
     visibility: visible;
     width: 100%;
     height: 100%;
     padding-top: 0;
     box-shadow: none;
+  }
+  /* every sheet takes the width of the paper, one sheet per printed page */
+  #app,
+  .pages {
+    display: block;
+    padding: 0;
+  }
+  .page {
+    /* the padding counts as part of the paper, so nothing is cut off */
+    box-sizing: border-box;
+    break-after: page;
+  }
+  /* the printed font is wider than the one on screen */
+  .titleInput {
+    width: 100% !important;
+  }
+  .page:last-child {
+    break-after: auto;
   }
   .printVisibility {
     display: none;
@@ -241,7 +286,12 @@ input:focus {
   .informationContainer {
     gap: 1rem;
   }
-  .inputBulletPoint,.input-Skill,.nameSection,.input-Black,.input-Header,.titleInput{
+  .inputBulletPoint,
+  .input-Skill,
+  .nameSection,
+  .input-Black,
+  .input-Header,
+  .titleInput {
     font-size: 16px;
   }
 }

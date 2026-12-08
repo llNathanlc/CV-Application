@@ -1,64 +1,32 @@
-import React, { useEffect, useState } from "react";
 import BackdropLayout from "../layouts/backdropLayout";
 import Card from "./card";
 import EditSkillForm from "../inputs/editSkillForm";
-import changeWidthDinamically from "../utils/functions";
+import inputWidth from "../utils/functions";
 import "./addSkill.css";
 
 export default function AddSkill({
-  id,
   skill,
   skillText,
+  onChange,
   editButtonVisibility,
 }) {
-  const [showButton, setShowButton] = useState(true);
-
-  const [newSkill, setNewSkill] = useState(skill);
-  const [newSkillText, setNewSkillText] = useState(skillText);
-
-  const [visibility, setVisibility] = useState("hidden");
-
-  const [state, setState] = useState(
-    JSON.parse(localStorage.getItem(`cvState-${id}`)) || {
-      newSkill: newSkill,
-      newSkillText: newSkillText,
-      visibility: "hidden",
-    }
-  );
-
-  useEffect(() => {
-    localStorage.setItem(`cvState-${id}`, JSON.stringify(state));
-  }, [state, id]);
-
   function changeSkill(newSkillChange) {
-    setNewSkill(newSkillChange);
-    setState((prevState) => ({ ...prevState, newSkill: newSkillChange }));
+    onChange({ skill: newSkillChange });
   }
   function changeSkillText(newSkillTextChange) {
-    setNewSkillText(newSkillTextChange);
-    setState((prevState) => ({
-      ...prevState,
-      newSkillText: newSkillTextChange,
-    }));
+    onChange({ skillText: newSkillTextChange });
   }
 
-  function onMouseEnter() {
-    setVisibility("visible");
-  }
-  function onMouseLeave() {
-    setVisibility("hidden");
-  }
   return (
-    <div onMouseEnter={onMouseEnter} onMouseLeave={onMouseLeave}>
+    <div>
       <label htmlFor="skill">
         <input
           className="input-Skill input-Black"
           name="skill"
           type="text"
-          style={{ width: (state.newSkill.length + 1) * 6.7 }}
-          value={state.newSkill}
+          style={{ width: inputWidth(skill) }}
+          value={skill}
           onChange={(e) => {
-            changeWidthDinamically(e);
             changeSkill(e.target.value);
           }}
         />
@@ -68,10 +36,9 @@ export default function AddSkill({
           className="input-Skill"
           name="skillText"
           type="text"
-          style={{ width: (state.newSkillText.length + 1) * 6.6 }}
-          value={state.newSkillText}
+          style={{ width: inputWidth(skillText) }}
+          value={skillText}
           onChange={(e) => {
-            changeWidthDinamically(e);
             changeSkillText(e.target.value);
           }}
         />
@@ -79,9 +46,9 @@ export default function AddSkill({
       <BackdropLayout type="edit" buttonVisibility={editButtonVisibility}>
         <Card>
           <EditSkillForm
-            skill={state.newSkill}
+            skill={skill}
             changeSkill={(e) => changeSkill(e)}
-            skillText={state.newSkillText}
+            skillText={skillText}
             changeSkillText={(e) => changeSkillText(e)}
           />
         </Card>

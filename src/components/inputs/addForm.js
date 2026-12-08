@@ -1,5 +1,4 @@
-import React, { useState } from "react";
-import AddInformation from "../display/addInformation";
+import { useState } from "react";
 import BulletPoints from "../display/bulletPoints";
 import { v4 as uuidv4 } from "uuid";
 

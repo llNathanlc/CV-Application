@@ -1,78 +1,36 @@
-import React, { useState, useEffect } from "react";
+import { useState } from "react";
 import BackdropLayout from "../layouts/backdropLayout";
 import Card from "./card";
 import EditForm from "../inputs/editForm";
 import BulletPoints from "./bulletPoints";
 import "./addInformation.css";
-import changeWidthDinamically from "../utils/functions";
+import inputWidth from "../utils/functions";
 
 export default function AddInformation({
-  id,
   name,
   date,
   information,
   place,
   bulletPoints,
+  onChange,
 }) {
-  const [newName, setNewName] = useState(name);
-  const [newDate, setNewDate] = useState(date);
-  const [newInformation, setNewInformation] = useState(information);
-  const [newPlace, setNewPlace] = useState(place);
-  const [newBulletPoints, setNewBulletPoints] = useState(bulletPoints);
-
-  const [state, setState] = useState(
-    JSON.parse(localStorage.getItem(`cvState-${id}`)) || {
-      newName: newName,
-      newDate: newDate,
-      newInformation: newInformation,
-      newPlace: newPlace,
-      newBulletPoints: newBulletPoints,
-      visibility: "hidden",
-    }
-  );
-
-  // Save to local storage whenever state changes
-  useEffect(() => {
-    localStorage.setItem(`cvState-${id}`, JSON.stringify(state));
-  }, [state, id]);
-
-
   const [visibility, setVisibility] = useState("hidden");
 
   function changeName(newNameAdd) {
-    setState((prevState) => ({ ...prevState, newName: newNameAdd }));
-    setNewName(newNameAdd);
+    onChange({ name: newNameAdd });
   }
   function changeDate(newDateAdd) {
-    setState((prevState) => ({ ...prevState, newDate: newDateAdd }));
-    setNewDate(newDateAdd);
+    onChange({ date: newDateAdd });
   }
   function changeInformation(newInformationAdd) {
-    setState((prevState) => ({
-      ...prevState,
-      newInformation: newInformationAdd,
-    }));
-    setNewInformation(newInformationAdd);
+    onChange({ information: newInformationAdd });
   }
   function changePlace(newPlaceAdd) {
-    setState((prevState) => ({ ...prevState, newPlace: newPlaceAdd }));
-    setNewPlace(newPlaceAdd);
+    onChange({ place: newPlaceAdd });
   }
   function onChangeBulletPoints(newBulletPointsAdd) {
-    setState((prevState) => ({
-      ...prevState,
-      newBulletPoints: newBulletPointsAdd,
-    }));
-    setNewBulletPoints(newBulletPointsAdd);
+    onChange({ bulletPoints: newBulletPointsAdd });
   }
-  function onChangeBulletPointsCounter(newBulletPointsCounterAdd) {
-    setState((prevState) => ({
-      ...prevState,
-      newBulletPointsCounter: newBulletPointsCounterAdd,
-    }));
-    setNewBulletPointsCounter(newBulletPointsCounterAdd);
-  }
-
   function onMouseEnter() {
     setVisibility("visible");
   }
@@ -92,10 +50,9 @@ export default function AddInformation({
               className="input-Information nameSection"
               type="text"
               name="name"
-              value={state.newName}
-              style={{ width: (state.newName.length + 1) * 8 }}
+              value={name}
+              style={{ width: inputWidth(name) }}
               onChange={(e) => {
-                changeWidthDinamically(e);
                 changeName(e.target.value);
               }}
             />
@@ -105,10 +62,9 @@ export default function AddInformation({
               className="input-Information cursiveText-Information rightSideInput-Information"
               type="text"
               name="date"
-              style={{ width: (state.newDate.length + 1) * 8 }}
-              value={state.newDate}
+              style={{ width: inputWidth(date) }}
+              value={date}
               onChange={(e) => {
-                changeWidthDinamically(e);
                 changeDate(e.target.value);
               }}
             />
@@ -118,10 +74,9 @@ export default function AddInformation({
               className="input-Information cursiveText-Information"
               type="text"
               name="information"
-              style={{ width: (state.newInformation.length + 1) * 8 }}
-              value={state.newInformation}
+              style={{ width: inputWidth(information) }}
+              value={information}
               onChange={(e) => {
-                changeWidthDinamically(e);
                 changeInformation(e.target.value);
               }}
             />
@@ -131,10 +86,9 @@ export default function AddInformation({
               className="input-Information rightSideInput-Information"
               type="text"
               name="place"
-              style={{ width: (state.newPlace.length + 1) * 8 }}
-              value={state.newPlace}
+              style={{ width: inputWidth(place) }}
+              value={place}
               onChange={(e) => {
-                changeWidthDinamically(e);
                 changePlace(e.target.value);
               }}
             />
@@ -143,22 +97,22 @@ export default function AddInformation({
             {" "}
             <Card>
               <EditForm
-                name={state.newName}
+                name={name}
                 changeName={(e) => changeName(e)}
-                date={state.newDate}
+                date={date}
                 changeDate={(e) => changeDate(e)}
-                information={state.newInformation}
+                information={information}
                 changeInformation={(e) => changeInformation(e)}
-                place={state.newPlace}
+                place={place}
                 changePlace={(e) => changePlace(e)}
-                bulletPoints={state.newBulletPoints}
+                bulletPoints={bulletPoints}
                 onChangeBulletPoints={(e) => onChangeBulletPoints(e)}
               />
             </Card>
           </BackdropLayout>
         </div>
         <BulletPoints
-          bulletPoints={state.newBulletPoints}
+          bulletPoints={bulletPoints}
           onChangeBulletPoints={(e) => onChangeBulletPoints(e)}
           visibility={visibility}
         />

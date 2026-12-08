@@ -1,27 +1,41 @@
-import ReactDOM from "react-dom";
-import React, { useLayoutEffect, useRef } from "react";
+import { createPortal } from "react-dom";
+import { useEffect, useState } from "react";
 import "./backdrop.css";
 
 export default function Backdrop({ onClose, children }) {
-  const elemRef = useRef(document.createElement("div"));
-  elemRef.current.classList.add("backdropContainer");
+  const [elem] = useState(() => {
+    const div = document.createElement("div");
+    div.classList.add("backdropContainer");
+    return div;
+  });
 
-  useLayoutEffect(() => {
-    const elem = elemRef.current;
+  useEffect(() => {
     document.body.appendChild(elem);
 
+    // Close when clicking the grey area around the card
     const handleClick = (e) => {
-      if (e.target === e.currentTarget) {
-        onClose();
-      }
+      if (e.target === e.currentTarget) onClose();
+    };
+    const handleKeyDown = (e) => {
+      if (e.key === "Escape") onClose();
     };
 
     elem.addEventListener("click", handleClick);
+    document.addEventListener("keydown", handleKeyDown);
 
-    return function cleanUp() {
+    return () => {
+      elem.removeEventListener("click", handleClick);
+      document.removeEventListener("keydown", handleKeyDown);
       document.body.removeChild(elem);
     };
-  }, [onClose]);
+  }, [elem, onClose]);
 
-  return ReactDOM.createPortal(<>{children}</>, elemRef.current);
+  // Forms inside the card close the popup once they are submitted.
+  // React's onSubmit bubbles up from the form, after the form's own handler.
+  return createPortal(
+    <div style={{ display: "contents" }} onSubmit={onClose}>
+      {children}
+    </div>,
+    elem,
+  );
 }

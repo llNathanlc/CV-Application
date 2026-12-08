@@ -1,31 +1,14 @@
-import React, { useState, useEffect } from "react";
+import { useState } from "react";
 import BackdropLayout from "./backdropLayout";
 import Card from "../display/card";
 import InformationForm from "../inputs/informationForm";
-import changeWidthDinamically from "../utils/functions";
+import inputWidth from "../utils/functions";
+import { useHeader } from "../state/stateManager";
 
 function Information({ provided }) {
-  const [name, setName] = useState("Jake Ryan");
-  const [tlfNumber, setTlfNumber] = useState("123 456 789");
-  const [email, setEmail] = useState("jake@su.edu");
-  const [linkedin, setLinkedin] = useState("linkedin.com/in/jake");
-  const [github, setGithub] = useState("github.com/jake");
+  const [header, changeHeader] = useHeader();
 
   const [visibility, setVisibility] = useState("hidden");
-
-  const [state, setState] = useState(
-    JSON.parse(localStorage.getItem("cvState-header")) || {
-      newName: name,
-      newTlfNumber: tlfNumber,
-      newEmail: email,
-      newLinkedin: linkedin,
-      newGithub: github,
-      visibility: "hidden",
-    }
-  );
-  useEffect(() => {
-    localStorage.setItem(`cvState-header`, JSON.stringify(state));
-  }, [state]);
 
   function onMouseEnter() {
     setVisibility("visible");
@@ -35,24 +18,19 @@ function Information({ provided }) {
   }
 
   function changeName(newName) {
-    setName(newName);
-    setState((prevState) => ({ ...prevState, newName: newName }));
+    changeHeader({ name: newName });
   }
   function changeTlfNumber(newNumber) {
-    setTlfNumber(newNumber);
-    setState((prevState) => ({ ...prevState, newTlfNumber: newNumber }));
+    changeHeader({ tlfNumber: newNumber });
   }
   function changeEmail(newEmail) {
-    setEmail(newEmail);
-    setState((prevState) => ({ ...prevState, newEmail: newEmail }));
+    changeHeader({ email: newEmail });
   }
   function changeLinkedin(newLinkedin) {
-    setLinkedin(newLinkedin);
-    setState((prevState) => ({ ...prevState, newLinkedin: newLinkedin }));
+    changeHeader({ linkedin: newLinkedin });
   }
   function changeGithub(newGithub) {
-    setGithub(newGithub);
-    setState((prevState) => ({ ...prevState, newGithub: newGithub }));
+    changeHeader({ github: newGithub });
   }
 
   return (
@@ -69,10 +47,9 @@ function Information({ provided }) {
           name="name"
           className="informationName"
           type="text"
-          value={state.newName}
-          style={{ width: (state.newName.length + 1) * 20 }}
+          value={header.name}
+          style={{ width: inputWidth(header.name) }}
           onChange={(e) => {
-            changeWidthDinamically(e);
             changeName(e.target.value);
           }}
         />
@@ -80,15 +57,15 @@ function Information({ provided }) {
           <Card>
             <InformationForm
               changeName={(e) => changeName(e)}
-              name={state.newName}
+              name={header.name}
               changeTlfNumber={(e) => changeTlfNumber(e)}
-              tlfNumber={state.newTlfNumber}
+              tlfNumber={header.tlfNumber}
               changeEmail={(e) => changeEmail(e)}
-              email={state.newEmail}
+              email={header.email}
               changeLinkedin={(e) => changeLinkedin(e)}
-              linkedin={state.newLinkedin}
+              linkedin={header.linkedin}
               changeGithub={(e) => changeGithub(e)}
-              github={state.newGithub}
+              github={header.github}
             />
           </Card>
         </BackdropLayout>
@@ -99,10 +76,9 @@ function Information({ provided }) {
             name="tlfNumber"
             className="input-Header"
             type="text"
-            value={state.newTlfNumber}
-            style={{ width: (state.newTlfNumber.length + 1) * 7 }}
+            value={header.tlfNumber}
+            style={{ width: inputWidth(header.tlfNumber) }}
             onChange={(e) => {
-              changeWidthDinamically(e);
               changeTlfNumber(e.target.value);
             }}
           />
@@ -113,10 +89,9 @@ function Information({ provided }) {
             name="email"
             className="input-Header"
             type="text"
-            value={state.newEmail}
-            style={{ width: (state.newEmail.length + 1) * 7 }}
+            value={header.email}
+            style={{ width: inputWidth(header.email) }}
             onChange={(e) => {
-              changeWidthDinamically(e);
               changeEmail(e.target.value);
             }}
           />
@@ -127,10 +102,9 @@ function Information({ provided }) {
             name="linkedin"
             className="input-Header"
             type="text"
-            value={state.newLinkedin}
-            style={{ width: (state.newLinkedin.length + 1) * 7 }}
+            value={header.linkedin}
+            style={{ width: inputWidth(header.linkedin) }}
             onChange={(e) => {
-              changeWidthDinamically(e);
               changeLinkedin(e.target.value);
             }}
           />
@@ -141,10 +115,9 @@ function Information({ provided }) {
             name="github"
             className="input-Header"
             type="text"
-            value={state.newGithub}
-            style={{ width: (state.newGithub.length + 1) * 7 }}
+            value={header.github}
+            style={{ width: inputWidth(header.github) }}
             onChange={(e) => {
-              changeWidthDinamically(e);
               changeGithub(e.target.value);
             }}
           />
